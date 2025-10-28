@@ -1,0 +1,7 @@
+*.swp
+credentials
+token.json
+results.txt
+api.log
+venv/**
+
