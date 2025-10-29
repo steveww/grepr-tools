@@ -6,7 +6,7 @@ endpoint: "https://greprprod.app.grepr.ai/"
 dataset: "datadog_eu"
 # query - runs query and saves results to results.txt
 # backfill - runs query and backfills results to integration
-mode: "backfill"
+mode: "query"
 query:
     # which syntax to use
     # datadog-query
