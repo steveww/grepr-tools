@@ -11,6 +11,7 @@ import traceback
 import requests
 
 logger = logging.getLogger(__name__)
+dumpIt = False
 
 # token - access_token
 # Request header - Authorization: Bearer <token>
@@ -30,6 +31,11 @@ def localLog(msg, printit=False, level=None):
     
     if level:
         logger.log(level, msg)
+
+def dataDump(name, data):
+    if dumpIt and name and data:
+        with open('{}.json'.format(name), 'w') as f:
+            f.write(json.dumps(data, indent=4))
 
 
 def getAuthToken():
@@ -131,7 +137,7 @@ def loadDatasets():
     r.raise_for_status()
 
     dataSets = r.json()
-    localLog('datasets saved {}'.format(len(dataSets)), False, logging.INFO)
+    localLog('datasets saved {}'.format(len(dataSets)), True, logging.INFO)
 
 # look up dataset id by name
 def getDatasetID(name):
@@ -193,6 +199,7 @@ def getJobState(jobId):
     # TODO - ignore and retry
     r.raise_for_status()
     data = r.json()
+    dataDump('state', data)
 
     state = data.get('state')
     desiredState = data.get('desiredState')
@@ -254,6 +261,7 @@ def getQueryData():
             ]
         }
     }
+    dataDump('query', data)
 
     headers = {
         'Content-Type': 'application/json',
@@ -273,7 +281,7 @@ def getQueryData():
                     f.write(b'\n')
                     count += 1
 
-    localLog('Query finished - {} rows. Results saved in results.txt'.format(count), False, logging.INFO)
+    localLog('Query finished - {} rows. Results saved in results.txt'.format(count), True, logging.INFO)
     return True
 
 def startBackfill():
@@ -350,14 +358,15 @@ def startBackfill():
                 'backfill_sink_{}_filter -> event_data_sink_sink_{}_iceberg_sink'.format(integrationId, integrationId),
                 'backfill_sink_{}_filter -> sink_{}'.format(integrationId, integrationId)
             ],
-            'tags': {
+        },
+        'tags': {
                 'type': 'backfill',
                 'backfillType': 'manual',
                 'api-wrapper': 'true'
             },
-            'teamIds': []
-        }
+        'teamIds': []
     }
+    dataDump('backfill', data)
 
     headers = {
         'Content-Type': 'application/json',
@@ -368,6 +377,7 @@ def startBackfill():
     localLog('Backfill status {}'.format(r.status_code), True, logging.INFO)
     r.raise_for_status()
     data = r.json()
+    dataDump('job', data)
     jobId = data.get('id')
     localLog('Job {} created'.format(data.get('name')), True, logging.INFO)
 
@@ -390,7 +400,6 @@ def main():
     getAuthToken()
     loadDatasets()
     loadIntegrations()
-    getIntegrationID('datadog_eu')
     mode = getConfigKey(queryConfig, 'mode')
     if mode == 'query':
         getQueryData()
