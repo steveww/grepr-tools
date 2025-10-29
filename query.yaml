@@ -17,9 +17,9 @@ query:
     # The query in the appropriate syntax
     query: "service:rs-cart"
     # The maximum number of rows to process
-    limit: 100
+    limit: 1000
 backfill:
-    # where to send backfill data
+    # integration where to send backfill data
     integration: "datadog_eu"
 timing:
     # uses Python dateparser, most senible strings will work here
