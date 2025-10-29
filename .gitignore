@@ -1,6 +1,6 @@
 *.swp
 credentials
-token.json
+*.json
 results.txt
 api.log
 venv/**
